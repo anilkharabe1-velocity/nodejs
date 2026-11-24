@@ -1,0 +1,33 @@
+// const express = require("express"); // common js
+// const mongoose = require("mongoose");
+// const dotenv = require("dotenv");
+import express from "express"; // es6 js
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+const app = express();
+dotenv.config();
+
+// middleware
+app.use(express.json());
+
+// connection to actual mongo db
+mongoose
+  .connect(process.env.MONGODB_URL)
+  .then(() => {
+    console.log("Mongo Db is connected successfully");
+  })
+  .catch((e) => {
+    console.log("Mongo db is unable to connect: ", e.message);
+  });
+
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Node.js server is working",
+  });
+});
+
+// server run
+app.listen(process.env.PORT, () => {
+  console.log(`server running on port ${process.env.PORT}`);
+});
