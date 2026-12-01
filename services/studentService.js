@@ -12,6 +12,10 @@ export const getStudentByIdService = async (id) => {
   return await Student.findById(id);
 };
 
+export const getStudentByEmailService = async (email) => {
+  return await Student.findOne({ email });
+};
+
 export const updateStudentByIdService = async (id, studentData) => {
   return await Student.findByIdAndUpdate(id, studentData, {
     runValidators: true,

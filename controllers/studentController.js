@@ -6,6 +6,7 @@ import {
   getStudentByIdService,
   updateStudentByIdService,
   deleteStudentByIdService,
+  getStudentByEmailService,
 } from "../services/studentService.js";
 
 export const createStudent = async (request, response) => {
@@ -55,19 +56,18 @@ export const getStudentById = async (req, res) => {
 
 export const getStudentByEmail = async (req, res) => {
   try {
-    const result = await Student.findOne({
-      email: req.params.email,
-    });
+    const result = await getStudentByEmailService(req.params.email);
 
     if (!result) {
       return res.json({ success: true, response: [] });
     }
 
     res.json({ success: true, response: result });
-  } catch (error) {}
-  res.status(500).json({
-    message: error.message,
-  });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
 };
 
 export const updateStudentById = async (req, res) => {

@@ -9,8 +9,8 @@ import studentRoutes from "./routes/studentRoutes.js";
 const app = express();
 dotenv.config();
 
-// middleware
-app.use(express.json());
+// middleware - inbuild middleware
+app.use(express.json()); // post methods
 
 // connection to actual mongo db
 mongoose
@@ -21,6 +21,15 @@ mongoose
   .catch((e) => {
     console.log("Mongo db is unable to connect: ", e.message);
   });
+
+// custum middleware: application level middleware
+function logger(req, res, next) {
+  console.log("Method: ", req.method);
+  console.log("URL: ", req.url);
+  console.log("Time:", new Date());
+  next();
+}
+app.use(logger);
 
 app.use("/students", studentRoutes);
 
