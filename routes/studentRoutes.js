@@ -9,26 +9,31 @@ import {
   updateStudentById,
   updateStudentByEmail,
   deleteStudentById,
+  login,
 } from "../controllers/studentController.js";
 
+// CREATE STUDENT => public url
 router.post("/", createStudent);
 
-// READ ALL
+//LOGIN STUDENT => public url
+router.post("/login", login);
+
+// READ ALL => public url
 router.get("/", getStudents);
 
-// READ ONE based ON ID
+// READ ONE based ON ID => public url
 router.get("/:id", getStudentById);
 
-// READ ONE based on EMAIL
+// READ ONE based on EMAIL => public url
 router.get("/email/:email", getStudentByEmail);
 
-// UPDATE
+// UPDATE  => login => private/protected url
 router.put("/:id", updateStudentById);
 
-// UPDATE By EMAIL
+// UPDATE By EMAIL => login => private/protected url
 router.put("/email/:email", updateStudentByEmail);
 
-//DELETE
+//DELETE => login => private/protected url
 router.delete("/:id", deleteStudentById);
 
 export default router;
