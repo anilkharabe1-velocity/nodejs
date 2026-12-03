@@ -9,7 +9,7 @@ import studentRoutes from "./routes/studentRoutes.js";
 const app = express();
 dotenv.config();
 
-// middleware - inbuild middleware
+// middleware - inbuild middleware -  application level middleware
 app.use(express.json()); // post methods
 
 // connection to actual mongo db

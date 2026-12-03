@@ -140,6 +140,8 @@ export const updateStudentById = async (req, res) => {
 
     const { id } = req.params;
 
+    console.log("req.user", req.user);
+
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         message: "Invalid Student ID",

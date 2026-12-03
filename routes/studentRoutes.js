@@ -1,4 +1,5 @@
 import express from "express";
+import authMiddleware from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 import {
@@ -27,13 +28,13 @@ router.get("/:id", getStudentById);
 // READ ONE based on EMAIL => public url
 router.get("/email/:email", getStudentByEmail);
 
-// UPDATE  => login => private/protected url
-router.put("/:id", updateStudentById);
+// UPDATE  => login => private/protected url => routing level middleware
+router.put("/:id", authMiddleware, updateStudentById);
 
-// UPDATE By EMAIL => login => private/protected url
-router.put("/email/:email", updateStudentByEmail);
+// UPDATE By EMAIL => login => private/protected url => routing level middleware
+router.put("/email/:email", authMiddleware, updateStudentByEmail);
 
-//DELETE => login => private/protected url
-router.delete("/:id", deleteStudentById);
+//DELETE => login => private/protected url => routing level middleware
+router.delete("/:id", authMiddleware, deleteStudentById);
 
 export default router;
