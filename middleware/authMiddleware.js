@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-export const authMiddleware = (req, res, next) => {
+const authMiddleware = (req, res, next) => {
   // "bearer <token>"
   const bearerToken = req.headers.authorization;
   console.log("bearerToken", bearerToken);

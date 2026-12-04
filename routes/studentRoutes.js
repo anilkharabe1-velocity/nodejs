@@ -1,5 +1,8 @@
 import express from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
+import validate from "../middleware/schemaValidator.js";
+
+import studentRegisterSchema from "../validators/student.js";
 const router = express.Router();
 
 import {
@@ -14,7 +17,7 @@ import {
 } from "../controllers/studentController.js";
 
 // CREATE STUDENT => public url
-router.post("/", createStudent);
+router.post("/", validate(studentRegisterSchema), createStudent);
 
 //LOGIN STUDENT => public url
 router.post("/login", login);
