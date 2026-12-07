@@ -1,6 +1,7 @@
 import express from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
 import validate from "../middleware/schemaValidator.js";
+import uploadExel from "../middleware/uploadExcel.js";
 
 import studentRegisterSchema from "../validators/student.js";
 const router = express.Router();
@@ -13,11 +14,19 @@ import {
   updateStudentById,
   updateStudentByEmail,
   deleteStudentById,
+  importStudentsFromExcel,
   login,
 } from "../controllers/studentController.js";
 
 // CREATE STUDENT => public url
 router.post("/", validate(studentRegisterSchema), createStudent);
+
+// CREATE STUDENT using FILE=> public url
+router.post(
+  "/uploadStudent",
+  uploadExel.single("file"),
+  importStudentsFromExcel,
+);
 
 //LOGIN STUDENT => public url
 router.post("/login", login);

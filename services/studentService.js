@@ -8,6 +8,15 @@ export const createStudentService = async (studentData) => {
   return await Student.insertOne(studentData);
 };
 
+export const importStudentsService = async (students) => {
+  // rawResult: true => returns insertedCount + validation errors
+  // instead of silently returning [] when rows are invalid
+  return await Student.insertMany(students, {
+    ordered: false,
+    rawResult: true,
+  });
+};
+
 export const getStudentByIdService = async (id) => {
   return await Student.findById(id);
 };

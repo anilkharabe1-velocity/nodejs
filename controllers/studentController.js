@@ -1,10 +1,12 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import xlsx from "xlsx";
 
 import {
   getAllStudentService,
   createStudentService,
+  importStudentsService,
   getStudentByIdService,
   updateStudentByIdService,
   deleteStudentByIdService,
@@ -23,6 +25,64 @@ export const createStudent = async (request, response) => {
     response.json({ success: true, response: result });
   } catch (error) {
     response.status(400).json({
+      message: error.message,
+    });
+  }
+};
+
+export const importStudentsFromExcel = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload excel file",
+      });
+    }
+
+    const workbook = xlsx.read(req.file.buffer, { type: "buffer" });
+    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+
+    const rows = xlsx.utils.sheet_to_json(worksheet); // array
+
+    console.log("rows", rows);
+
+    if (rows.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Excel sheet is empty",
+      });
+    }
+
+    // map flat excel columns to the schema shape + hash passwords
+    const students = await Promise.all(
+      rows.map(async (row) => ({
+        name: row.name,
+        email: row.email,
+        password: await bcrypt.hash(String(row.password), 10),
+        age: row.age,
+        course: row.course,
+        address: {
+          city: row.city ?? row["address.city"],
+          pincode: row.pincode ?? row["address.pincode"],
+        },
+      })),
+    );
+
+    const result = await importStudentsService(students);
+
+    // report rows that failed validation (e.g. missing required fields)
+    const failed = (result.mongoose?.validationErrors || []).map(
+      (err) => err.message,
+    );
+
+    res.json({
+      success: result.insertedCount > 0,
+      insertedCount: result.insertedCount,
+      failedCount: rows.length - result.insertedCount,
+      errors: failed,
+    });
+  } catch (error) {
+    res.status(500).json({
       message: error.message,
     });
   }
