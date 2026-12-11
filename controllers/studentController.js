@@ -14,6 +14,12 @@ import {
 } from "../services/studentService.js";
 import Student from "../models/student.js";
 
+import {
+  cacheStudent,
+  getCacheStudent,
+  removeCacheStudent,
+} from "../services/studentRedisService.js";
+
 export const createStudent = async (request, response) => {
   try {
     const { password } = request.body;
@@ -164,12 +170,22 @@ export const getStudentById = async (req, res) => {
         message: "Invalid Student ID",
       });
     }
+    // first find if the record is in redis, if yes then retun the response
+    const cache = await getCacheStudent(id);
+    console.log("cache", cache);
+    if (cache) {
+      return res.json({ success: true, response: cache });
+    }
 
     const result = await getStudentByIdService(id);
+    console.log("result", result);
 
     if (!result) {
       return res.json({ success: true, response: [] });
     }
+
+    await cacheStudent(id, result);
+
     res.json({ success: true, response: result });
   } catch (error) {
     res.status(500).json({
@@ -216,6 +232,8 @@ export const updateStudentById = async (req, res) => {
       });
     }
 
+    await removeCacheStudent(id);
+
     res.json(student);
   } catch (error) {
     res.status(500).json({
@@ -238,6 +256,8 @@ export const updateStudentByEmail = async (req, res) => {
       });
     }
 
+    console.log("student._id", student._id.toString());
+    await removeCacheStudent(student._id.toString());
     res.json(student);
   } catch (error) {
     res.status(500).json({
@@ -265,6 +285,7 @@ export const deleteStudentById = async (req, res) => {
       });
     }
 
+    await removeCacheStudent(id);
     res.json(student);
   } catch (error) {
     res.status(500).json({
@@ -272,3 +293,7 @@ export const deleteStudentById = async (req, res) => {
     });
   }
 };
+
+// cacheStudent => create
+// getCacheStudent => get
+// removeCacheStudent => delete

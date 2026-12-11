@@ -5,6 +5,7 @@ import express from "express"; // es6 js
 import mongoose, { Mongoose } from "mongoose";
 import dotenv from "dotenv";
 import studentRoutes from "./routes/studentRoutes.js";
+import { connectRedis } from "./config/redis.js";
 
 const app = express();
 dotenv.config();
@@ -21,6 +22,8 @@ mongoose
   .catch((e) => {
     console.log("Mongo db is unable to connect: ", e.message);
   });
+
+connectRedis();
 
 // custum middleware: application level middleware
 function logger(req, res, next) {
@@ -55,3 +58,23 @@ app.listen(process.env.PORT, () => {
 // 20-30 % react => theory question =.> counter, watch - start -stop - counter - reset
 // 10% => mongo db
 // node 20/30  => basic server without mongo db + express js
+
+// const student = "Aniket";
+
+// student:1 = "Aniket";
+// student:2 = "Saee";
+
+// product:1 ="Mac";
+// product:2="Samsung";
+// product:3 = "Mobile"
+
+// 1000
+
+// 1001;
+// const user = {
+//   name: "Karn",
+//   age: 30,
+//   email: "karn@gmail.com",
+// };
+
+// HGET;
