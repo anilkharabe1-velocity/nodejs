@@ -152,7 +152,7 @@ export const login = async (req, res) => {
 
 export const getStudents = async (req, res) => {
   try {
-    const result = await getAllStudentService();
+    const result = await getAllStudentService(req.query);
     res.send(result);
   } catch (error) {
     res.status(500).json({

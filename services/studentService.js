@@ -1,7 +1,15 @@
 import Student from "../models/student.js";
 
-export const getAllStudentService = async () => {
-  return await Student.find();
+export const getAllStudentService = async (query) => {
+  const { limit, skip, sort, ...filter } = query;
+
+  console.log(filter);
+
+  return await Student.find(filter)
+    .select("-password")
+    .limit(Number(limit))
+    .skip(Number(skip))
+    .sort(sort); // 1/-1
 };
 
 export const createStudentService = async (studentData) => {
@@ -18,11 +26,11 @@ export const importStudentsService = async (students) => {
 };
 
 export const getStudentByIdService = async (id) => {
-  return await Student.findById(id);
+  return await Student.findById(id).select("-password");
 };
 
 export const getStudentByEmailService = async (email) => {
-  return await Student.findOne({ email });
+  return await Student.findOne({ email }).select("-password");
 };
 
 export const updateStudentByIdService = async (id, studentData) => {
